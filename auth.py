@@ -6,10 +6,10 @@ from fastapi import HTTPException
 SECRET=os.getenv('SECRET','arv')
 ALGORITHM=os.getenv('ALGORITHM','HS256')
 
-def create_token(user:str):
+def create_token(user:str, timedelta):
     payload={
         'sub':user,
-        'exp':datetime.now()+timedelta(hours=1)
+        'exp':datetime.now()+timedelta
     }
     return jwt.encode(payload,SECRET,ALGORITHM)
 

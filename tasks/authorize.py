@@ -5,7 +5,7 @@ from sqlalchemy import select
 from models import*
 import bcrypt
 from auth import*
-from datetime import datetime
+from datetime import datetime,timedelta
 
 authrouter=APIRouter()
 
@@ -37,14 +37,16 @@ async def login(data=Body(), db:AsyncSession=Depends(get_db)):
     user=result[0]
     if not(bcrypt.checkpw(data['password'].encode(), user.password.encode())):
         raise HTTPException(400, 'Неправильный логин или пароль')
-    token=create_token(user.name)
+    token=create_token(user.name, timedelta=timedelta(hours=1))
+    refresh=create_token(user.name, timedelta=timedelta(days=30))
     if user.last_seen:
         user.last_seen = datetime.now() 
-        await db.commit()
-    return {'status':'ok','redirect_url':f'/mainpageRED?token={token}'}
+    user.refresh_token=refresh
+    await db.commit()
+    return {'status':'ok','redirect_url':f'/mainpageRED?token={token}&refresh={refresh}'}
 
 @authrouter.get('/mainpageRED')
-async def mainpageRED(token=Query(), db:AsyncSession=Depends(get_db)):
+async def mainpageRED(token=Query(), refresh=Query(), db:AsyncSession=Depends(get_db)):
     name=get_by_token(token)
     result=(await db.execute(select(User).filter(User.name==name))).first()
     if not result:
@@ -52,7 +54,7 @@ async def mainpageRED(token=Query(), db:AsyncSession=Depends(get_db)):
     user=result[0]
     response=RedirectResponse('/mainpage')
     response.set_cookie(key='token',value=token, max_age=3600, path='/', httponly=True, samesite='lax',secure=True)
-    response.set_cookie(key='refresh_token',value=create_token(user.name), max_age=3600*24*30, path='/', httponly=True, samesite='lax',secure=True)
+    response.set_cookie(key='refresh_token',value=refresh, max_age=3600*24*30, path='/', httponly=True, samesite='lax',secure=True)
     return response
 
 @authrouter.post('/refresh')
@@ -64,5 +66,5 @@ async def refresh(refresh_token=Cookie(), db:AsyncSession=Depends(get_db)):
     user=result[0]
     if user.refresh_token!=refresh_token: raise HTTPException(401,'Неверный токен')
     response=JSONResponse({'status':'ok'})
-    response.set_cookie('token', create_token(user.name), max_age=3600, path='/', httponly=True, samesite='lax',secure=True)
+    response.set_cookie('token', create_token(user.name, timedelta=timedelta(hours=1)), max_age=3600, path='/', httponly=True, samesite='lax',secure=True)
     return response
