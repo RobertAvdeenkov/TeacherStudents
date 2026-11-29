@@ -7,3 +7,4 @@ uvicorn[standart]
 asyncpg
 python-multipart
 psycopg2
+psycopg
