@@ -56,11 +56,26 @@
     </div>
 </body>
 <script>
+
+            async function fetchWithAuth(url, options = {}) {
+                let response = await fetch(url, options);
+                if (response.status === 401 || response.status === 422) {
+                    const refreshResponse = await fetch('/refresh', { method: 'POST' });
+                    console.log(refreshResponse.status);
+                    if (refreshResponse.status !== 401) {
+                        response = await fetchWithAuth(url, options); // повторяем запрос
+                    } else {
+                        window.location.href = '/'; // refresh тоже истёк
+                    }
+                }
+                return response;
+            }
+
             async function list() {
                 const urlParams = new URLSearchParams(window.location.search);
                 const id = urlParams.get('id');
                 try {
-                    const response = await fetch('/adSHOW', {
+                    const response = await fetchWithAuth('/adSHOW', {
                         method: 'POST',
                         headers: { 
                             "Accept": "application/json", 
@@ -98,7 +113,7 @@
 
             async function recommend(id) {
                 try {
-                    const response = await fetch('/recommend', {
+                    const response = await fetchWithAuth('/recommend', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json'

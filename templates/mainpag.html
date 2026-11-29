@@ -160,6 +160,21 @@
     </div>
 
     <script>
+
+        async function fetchWithAuth(url, options = {}) {
+            let response = await fetch(url, options);
+            if (response.status === 401 || response.status === 422) {
+                const refreshResponse = await fetch('/refresh', { method: 'POST' });
+                console.log(refreshResponse.status);
+                if (refreshResponse.status !== 401) {
+                    response = await fetch(url, options); // повторяем запрос
+                } else {
+                    window.location.href = '/'; // refresh тоже истёк
+                }
+            }
+            return response;
+        }
+
         function showMessage(text, type = 'success') {
             const el = document.getElementById('flash');
             el.textContent = text;
@@ -192,7 +207,7 @@
                 const location = document.getElementById('location').value.trim();
                 const price = document.getElementById('price').value;
                 try {
-                    const response = await fetch('/mainpageSHOW', {
+                    const response = await fetchWithAuth('/mainpageSHOW', {
                         method: 'POST',
                         headers: { 
                             "Accept": "application/json", 
@@ -234,7 +249,7 @@
         async function like(id) {
         // 3. ПОТОМ отправляем запрос
             try {
-                const response = await fetch('/save', {
+                const response = await fetchWithAuth('/save', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'

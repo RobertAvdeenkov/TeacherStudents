@@ -1,4 +1,4 @@
-from fastapi import APIRouter,Query,Body,Depends,HTTPException
+from fastapi import APIRouter,Query,Body,Depends,HTTPException,Cookie
 from fastapi.responses import * #type:ignore
 from database import get_db,AsyncSession
 from sqlalchemy import select
@@ -44,8 +44,25 @@ async def login(data=Body(), db:AsyncSession=Depends(get_db)):
     return {'status':'ok','redirect_url':f'/mainpageRED?token={token}'}
 
 @authrouter.get('/mainpageRED')
-async def mainpageRED(token=Query()):
-    get_by_token(token)
+async def mainpageRED(token=Query(), db:AsyncSession=Depends(get_db)):
+    name=get_by_token(token)
+    result=(await db.execute(select(User).filter(User.name==name))).first()
+    if not result:
+        raise HTTPException(400, 'Такого пользователя еще нет!')
+    user=result[0]
     response=RedirectResponse('/mainpage')
     response.set_cookie(key='token',value=token, max_age=3600, path='/', httponly=True, samesite='lax',secure=True)
+    response.set_cookie(key='refresh_token',value=create_token(user.name), max_age=3600*24*30, path='/', httponly=True, samesite='lax',secure=True)
+    return response
+
+@authrouter.post('/refresh')
+async def refresh(refresh_token=Cookie(), db:AsyncSession=Depends(get_db)):
+    name=get_by_token(refresh_token)
+    result=(await db.execute(select(User).filter(User.name==name))).first()
+    if not result:
+        raise HTTPException(400, 'Такого пользователя еще нет!')
+    user=result[0]
+    if user.refresh_token!=refresh_token: raise HTTPException(401,'Неверный токен')
+    response=JSONResponse({'status':'ok'})
+    response.set_cookie('token', create_token(user.name), max_age=3600, path='/', httponly=True, samesite='lax',secure=True)
     return response

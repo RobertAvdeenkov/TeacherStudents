@@ -79,10 +79,24 @@
         </div>
 </body>
 <script>
+            async function fetchWithAuth(url, options = {}) {
+                let response = await fetch(url, options);
+                if (response.status === 401 || response.status === 422) {
+                    const refreshResponse = await fetch('/refresh', { method: 'POST' });
+                    console.log(refreshResponse.status);
+                    if (refreshResponse.status !== 401) {
+                        response = await fetch(url, options); // повторяем запрос
+                    } else {
+                        window.location.href = '/'; // refresh тоже истёк
+                    }
+                }
+                return response;
+            }
+
             async function list() {
                 const data=document.getElementById('data').value;
                 try {
-                    const response = await fetch('/messageSHOW', {
+                    const response = await fetchWithAuth('/messageSHOW', {
                         method: 'POST',
                         headers: { 
                             "Accept": "application/json", 
@@ -120,7 +134,7 @@
             async function send(id) {
             // 3. ПОТОМ отправляем запрос
                 try {
-                    const response = await fetch('/deleteMESSAGE', {
+                    const response = await fetchWithAuth('/deleteMESSAGE', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json'
@@ -142,7 +156,7 @@
 
             async function accept(user_id, id, mes, ver) {
                 try {
-                    const response = await fetch('/accept', {
+                    const response = await fetchWithAuth('/accept', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ user_id, id, ver, mes })  // ← короткая запись
@@ -165,7 +179,7 @@
                 if (!confirm){return}
             // 3. ПОТОМ отправляем запрос
                 try {
-                    const response = await fetch('/clearall', {
+                    const response = await fetchWithAuth('/clearall', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json'

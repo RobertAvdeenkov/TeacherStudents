@@ -56,9 +56,24 @@
     </div>
 </body>
 <script>
+            async function fetchWithAuth(url, options = {}) {
+                let response = await fetch(url, options);
+                if (response.status === 401 || response.status === 422) {
+                    const refreshResponse = await fetch('/refresh', { method: 'POST' });
+                    console.log(refreshResponse.status);
+                    if (refreshResponse.status !== 401) {
+                        response = await fetch(url, options); // повторяем запрос
+                    } else {
+                        window.location.href = '/'; // refresh тоже истёк
+                    }
+                }
+                return response;
+            }
+
+            
             async function list() {
                 try {
-                    const response = await fetch('/adlistSHOW', {
+                    const response = await fetchWithAuth('/adlistSHOW', {
                         method: 'POST',
                         headers: { 
                             "Accept": "application/json", 
@@ -95,7 +110,7 @@
             async function delet(id) {
             // 3. ПОТОМ отправляем запрос
                 try {
-                    const response = await fetch('/removeBOOKING', {
+                    const response = await fetchWithAuth('/removeBOOKING', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json'

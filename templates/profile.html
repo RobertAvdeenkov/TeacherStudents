@@ -69,9 +69,23 @@
         </div>
 </body>
 <script>
+            async function fetchWithAuthWithAuth(url, options = {}) {
+                let response = await fetch(url, options);
+                if (response.status === 401 || response.status === 422) {
+                    const refreshResponse = await fetch('/refresh', { method: 'POST' });
+                    console.log(refreshResponse.status);
+                    if (refreshResponse.status !== 401) {
+                        response = await fetch(url, options); // повторяем запрос
+                    } else {
+                        window.location.href = '/'; // refresh тоже истёк
+                    }
+                }
+                return response;
+            }
+
             async function list() {
                 try {
-                    const response = await fetch('/profileSHOW', {
+                    const response = await fetchWithAuth('/profileSHOW', {
                         method: 'POST',
                         headers: { 
                             "Accept": "application/json", 
@@ -108,7 +122,7 @@
             async function send(id) {
             // 3. ПОТОМ отправляем запрос
                 try {
-                    const response = await fetch('/deleteBOOKING', {
+                    const response = await fetchWithAuth('/deleteBOOKING', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json'
@@ -131,7 +145,7 @@
             async function setLimit() {
                 data=document.getElementById('limitset').value;
                 try {
-                    const response = await fetch('/setlimit', {
+                    const response = await fetchWithAuth('/setlimit', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json'
@@ -153,7 +167,7 @@
 
             async function toggleLastSeen() {
                 try {
-                    const response = await fetch('/toggleshow', {
+                    const response = await fetchWithAuth('/toggleshow', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json'
