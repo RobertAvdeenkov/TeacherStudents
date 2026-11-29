@@ -8,6 +8,7 @@ class User(Base):
     id=Column(Integer,primary_key=True)
     name=Column(String)
     password=Column(String)
+    refresh_token=Column(String, nullable=True)
     role=Column(String)
     limit=Column(Integer, default=0)
     warned=Column(Boolean, default=False)
