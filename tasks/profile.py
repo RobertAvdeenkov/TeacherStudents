@@ -10,8 +10,7 @@ from datetime import datetime
 profilerouter=APIRouter()
 
 @profilerouter.get('/profile')
-async def profile(token=Cookie(), db:AsyncSession=Depends(get_db)):
-   get_by_token(token)
+async def profile(db:AsyncSession=Depends(get_db)):
    return FileResponse('templates/profile.html')
 
 @profilerouter.post('/profileSHOW')

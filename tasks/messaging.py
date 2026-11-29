@@ -10,8 +10,7 @@ from datetime import datetime
 messagerouter=APIRouter()
 
 @messagerouter.get('/message')
-async def message(token=Cookie()):
-    get_by_token(token)
+async def message():
     return FileResponse('templates/message.html')
 
 @messagerouter.post('/messageSHOW')
@@ -72,8 +71,7 @@ async def messageSHOW(token=Cookie(), db:AsyncSession=Depends(get_db), data=Body
                 '''}
 
 @messagerouter.get('/sending')
-async def send_menu(token=Cookie()):
-    get_by_token(token)
+async def send_menu():
     return FileResponse('templates/send.html')
 
 @messagerouter.post('/sendMESSAGE')

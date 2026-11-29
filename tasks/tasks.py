@@ -65,8 +65,7 @@ async def book(token=Cookie(), db:AsyncSession=Depends(get_db), tutor_id:int=For
     return RedirectResponse('/mainpage',status_code=303)
 
 @router.get('/create')
-async def createROOT(token=Cookie()):
-    get_by_token(token)
+async def createROOT():
     return FileResponse('templates/create.html')
 
 @router.post('/createAD')
@@ -90,8 +89,7 @@ async def create(token=Cookie(), db:AsyncSession=Depends(get_db), subject=Form()
     return RedirectResponse('/mainpage',status_code=303)
 
 @router.get('/adlist')
-async def adlist(token=Cookie()):
-    get_by_token(token)
+async def adlist():
     return FileResponse('templates/infos.html')
 
 @router.post('/adlistSHOW')
@@ -134,8 +132,7 @@ async def remove(token=Cookie(), db:AsyncSession=Depends(get_db), data=Body()):
     return {'status':'ok'}
 
 @router.get('/saves')
-async def savesList(token=Cookie()):
-    get_by_token(token)
+async def savesList():
     return FileResponse('templates/saved.html')
 
 @router.post('/saveSHOW')

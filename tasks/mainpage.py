@@ -9,8 +9,7 @@ from sqlalchemy.orm import selectinload
 mainpagerouter=APIRouter()
 
 @mainpagerouter.get('/mainpage')
-async def mainpage(token=Cookie()):
-    get_by_token(token)
+async def mainpage():
     return FileResponse('templates/mainpag.html')
 
 @mainpagerouter.post('/mainpageSHOW')
@@ -153,9 +152,10 @@ async def save(token=Cookie(), db:AsyncSession=Depends(get_db), data=Body()):
     await db.commit()
 
 @mainpagerouter.get('/logout')
-async def logout(token=Cookie()):
+async def logout():
     response=RedirectResponse('/',status_code=303)
     response.delete_cookie('token', path='/')
+    response.delete_cookie('refresh_token', path='/')
     return response
 
 @mainpagerouter.post('/recommend')
